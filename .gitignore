@@ -6,6 +6,9 @@ __pycache__/
 .vscode/
 *.xlsx
 *.csv
+*.db
+.pytest_cache/
+.coverage
 
 .DS_Store
 
@@ -19,6 +22,8 @@ __pycache__/
 /.tmp_*
 /.ppt_build/
 /.ppt_design_build/
+/.build/
+/.codex-finalizer/
 /assets/
 
 # Файлы других учебных работ в корне
