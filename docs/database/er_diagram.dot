@@ -1,0 +1,87 @@
+digraph BusinessMetricsDatabase {
+  graph [
+    rankdir=LR,
+    bgcolor="#F7F9FC",
+    pad="0.35",
+    nodesep="0.55",
+    ranksep="0.95",
+    fontname="Arial"
+  ];
+  node [shape=plain, fontname="Arial"];
+  edge [color="#52657A", fontname="Arial", fontsize=10, arrowsize=0.8];
+
+  users [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#1F4E79">
+      <TR><TD COLSPAN="2" BGCOLOR="#1F4E79"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">username</TD><TD ALIGN="LEFT">VARCHAR(50), UQ</TD></TR>
+      <TR><TD ALIGN="LEFT">email</TD><TD ALIGN="LEFT">VARCHAR(100), UQ</TD></TR>
+      <TR><TD ALIGN="LEFT">password_hash</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+      <TR><TD ALIGN="LEFT">role</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">DATETIME</TD></TR>
+    </TABLE>
+  >];
+
+  products [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#1F4E79">
+      <TR><TD COLSPAN="2" BGCOLOR="#1F4E79"><FONT COLOR="white"><B>products</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(100)</TD></TR>
+      <TR><TD ALIGN="LEFT">category</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR>
+      <TR><TD ALIGN="LEFT">price</TD><TD ALIGN="LEFT">NUMERIC(12,2)</TD></TR>
+      <TR><TD ALIGN="LEFT">description</TD><TD ALIGN="LEFT">TEXT, NULL</TD></TR>
+    </TABLE>
+  >];
+
+  sales [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#0B6E75">
+      <TR><TD COLSPAN="2" BGCOLOR="#0B6E75"><FONT COLOR="white"><B>sales</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">sale_date</TD><TD ALIGN="LEFT">DATE</TD></TR>
+      <TR><TD ALIGN="LEFT">month</TD><TD ALIGN="LEFT">VARCHAR(7)</TD></TR>
+      <TR><TD ALIGN="LEFT">revenue</TD><TD ALIGN="LEFT">NUMERIC(12,2)</TD></TR>
+      <TR><TD ALIGN="LEFT">cost</TD><TD ALIGN="LEFT">NUMERIC(12,2)</TD></TR>
+      <TR><TD ALIGN="LEFT">orders_count</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> product_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> manager_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    </TABLE>
+  >];
+
+  metric_settings [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#7A4EAB">
+      <TR><TD COLSPAN="2" BGCOLOR="#7A4EAB"><FONT COLOR="white"><B>metric_settings</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">metric_name</TD><TD ALIGN="LEFT">VARCHAR(50), UQ</TD></TR>
+      <TR><TD ALIGN="LEFT">formula</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">is_active</TD><TD ALIGN="LEFT">BOOLEAN</TD></TR>
+    </TABLE>
+  >];
+
+  kpis [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#7A4EAB">
+      <TR><TD COLSPAN="2" BGCOLOR="#7A4EAB"><FONT COLOR="white"><B>kpis</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">period</TD><TD ALIGN="LEFT">VARCHAR(7)</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> metric_name</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR>
+      <TR><TD ALIGN="LEFT">value</TD><TD ALIGN="LEFT">NUMERIC(14,4)</TD></TR>
+      <TR><TD ALIGN="LEFT">calculated_at</TD><TD ALIGN="LEFT">DATETIME</TD></TR>
+    </TABLE>
+  >];
+
+  reports [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#B56A00">
+      <TR><TD COLSPAN="2" BGCOLOR="#B56A00"><FONT COLOR="white"><B>reports</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">report_type</TD><TD ALIGN="LEFT">VARCHAR(30)</TD></TR>
+      <TR><TD ALIGN="LEFT">period</TD><TD ALIGN="LEFT">VARCHAR(7)</TD></TR>
+      <TR><TD ALIGN="LEFT">file_path</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> created_by</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">DATETIME</TD></TR>
+    </TABLE>
+  >];
+
+  users -> sales [label="1:N  manager_id", dir=both, arrowtail=tee, arrowhead=crow];
+  products -> sales [label="1:N  product_id", dir=both, arrowtail=tee, arrowhead=crow];
+  users -> reports [label="1:N  created_by", dir=both, arrowtail=tee, arrowhead=crow];
+  metric_settings -> kpis [label="1:N  metric_name", dir=both, arrowtail=tee, arrowhead=crow];
+}
