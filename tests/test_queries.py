@@ -5,7 +5,17 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from src.models import Kpi, MetricSetting, Product, Sale, User
+from src.models import (
+    Category,
+    Kpi,
+    MetricSetting,
+    Product,
+    Report,
+    ReportType,
+    Role,
+    Sale,
+    User,
+)
 from src.queries import (
     get_kpi_dashboard,
     get_revenue_by_category,
@@ -16,23 +26,38 @@ from src.queries import (
 
 
 def add_sample_data(session: Session) -> None:
+    manager_role = Role(name="manager")
+    electronics_category = Category(name="Электроника")
+    clothes_category = Category(name="Одежда")
     manager = User(
         username="manager1",
         email="manager1@example.com",
         password_hash="hash",
-        role="manager",
+        role=manager_role,
     )
     electronics = Product(
-        name="Ноутбук", category="Электроника", price=Decimal("1000.00")
+        name="Ноутбук",
+        category=electronics_category,
+        price=Decimal("1000.00"),
     )
-    clothes = Product(name="Куртка", category="Одежда", price=Decimal("500.00"))
-    session.add_all([manager, electronics, clothes])
+    clothes = Product(
+        name="Куртка", category=clothes_category, price=Decimal("500.00")
+    )
+    session.add_all(
+        [
+            manager_role,
+            electronics_category,
+            clothes_category,
+            manager,
+            electronics,
+            clothes,
+        ]
+    )
     session.flush()
     session.add_all(
         [
             Sale(
                 sale_date=date(2026, 1, 15),
-                month="2026-01",
                 revenue=Decimal("1000.00"),
                 cost=Decimal("700.00"),
                 orders_count=5,
@@ -41,7 +66,6 @@ def add_sample_data(session: Session) -> None:
             ),
             Sale(
                 sale_date=date(2026, 1, 20),
-                month="2026-01",
                 revenue=Decimal("500.00"),
                 cost=Decimal("250.00"),
                 orders_count=5,
@@ -50,7 +74,6 @@ def add_sample_data(session: Session) -> None:
             ),
             Sale(
                 sale_date=date(2026, 2, 1),
-                month="2026-02",
                 revenue=Decimal("300.00"),
                 cost=Decimal("150.00"),
                 orders_count=2,
@@ -123,7 +146,7 @@ def test_kpi_references_metric_setting_primary_key(session: Session) -> None:
     session.add(setting)
     session.flush()
     kpi = Kpi(
-        period="2026-01",
+        period=date(2026, 1, 1),
         metric_setting_id=setting.id,
         value=Decimal("1500.0000"),
     )
@@ -132,3 +155,25 @@ def test_kpi_references_metric_setting_primary_key(session: Session) -> None:
 
     assert kpi.metric_setting.id == setting.id
     assert kpi.metric_setting.metric_name == "revenue"
+
+
+def test_report_references_type_and_creator(session: Session) -> None:
+    role = Role(name="analyst")
+    creator = User(
+        username="analyst1",
+        email="analyst1@example.com",
+        password_hash="hash",
+        role=role,
+    )
+    report_type = ReportType(name="PDF")
+    report = Report(
+        report_type=report_type,
+        period=date(2026, 1, 1),
+        file_path="reports/2026-01.pdf",
+        creator=creator,
+    )
+    session.add(report)
+    session.commit()
+
+    assert report.report_type.name == "PDF"
+    assert report.creator.username == "analyst1"

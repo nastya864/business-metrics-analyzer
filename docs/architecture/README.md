@@ -143,3 +143,4 @@ Business Metrics Analyzer — веб-приложение для загрузк�
 - [User Stories](../user_stories.md)
 - [Use Case-диаграмма](../use_case_diagram.png)
 - [Product Backlog](../product_backlog.md)
+- [Схема базы данных](../database/schema.md)

@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, Date, ForeignKey, Index, Numeric, String
+from sqlalchemy import CheckConstraint, Date, ForeignKey, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
@@ -22,12 +22,10 @@ class Sale(Base):
         CheckConstraint("revenue >= 0", name="ck_sales_revenue"),
         CheckConstraint("cost >= 0", name="ck_sales_cost"),
         CheckConstraint("orders_count > 0", name="ck_sales_orders_count"),
-        Index("ix_sales_month_date", "month", "sale_date"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     sale_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    month: Mapped[str] = mapped_column(String(7), nullable=False, index=True)
     revenue: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     cost: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     orders_count: Mapped[int] = mapped_column(nullable=False, default=1)
@@ -42,4 +40,4 @@ class Sale(Base):
     manager: Mapped["User"] = relationship(back_populates="sales")
 
     def __repr__(self) -> str:
-        return f"Sale(id={self.id!r}, month={self.month!r}, revenue={self.revenue!r})"
+        return f"Sale(id={self.id!r}, sale_date={self.sale_date!r}, revenue={self.revenue!r})"
