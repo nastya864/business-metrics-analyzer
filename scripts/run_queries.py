@@ -1,4 +1,4 @@
-"""Print query results used during the practical-work defense."""
+"""Run and print the analytical queries implemented for the data layer."""
 
 import sys
 from pathlib import Path

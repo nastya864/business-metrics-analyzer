@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from src.models import Product, Sale, User
+from src.models import Kpi, MetricSetting, Product, Sale, User
 from src.queries import (
     get_kpi_dashboard,
     get_revenue_by_category,
@@ -112,3 +112,23 @@ def test_revenue_by_category(session: Session) -> None:
         "Электроника": Decimal("1000.00"),
         "Одежда": Decimal("500.00"),
     }
+
+
+def test_kpi_references_metric_setting_primary_key(session: Session) -> None:
+    setting = MetricSetting(
+        metric_name="revenue",
+        formula="SUM(revenue)",
+        is_active=True,
+    )
+    session.add(setting)
+    session.flush()
+    kpi = Kpi(
+        period="2026-01",
+        metric_setting_id=setting.id,
+        value=Decimal("1500.0000"),
+    )
+    session.add(kpi)
+    session.commit()
+
+    assert kpi.metric_setting.id == setting.id
+    assert kpi.metric_setting.metric_name == "revenue"
