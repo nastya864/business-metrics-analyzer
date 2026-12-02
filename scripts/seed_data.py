@@ -1,4 +1,4 @@
-"""Fill the migrated database with reproducible demonstration data."""
+"""Fill the migrated database with reproducible test data."""
 
 from __future__ import annotations
 

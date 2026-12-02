@@ -22,7 +22,25 @@
 - воспроизводимое заполнение через Faker;
 - тесты на in-memory SQLite.
 
-По умолчанию используется SQLite. Для PostgreSQL достаточно изменить `DATABASE_URL`. Целевая архитектура приложения описана в разделе [«Архитектура приложения»](docs/architecture/README.md).
+По умолчанию используется SQLite. Для PostgreSQL достаточно изменить
+`DATABASE_URL`. Общая структура системы описана в разделе
+[«Архитектура приложения»](docs/architecture/README.md), а устройство слоя
+хранения данных — в разделе
+[«Проектирование и реализация базы данных»](docs/database/schema.md).
+
+## Проектирование и реализация базы данных
+
+Материалы практической работы собраны в связанных разделах репозитория:
+
+- [ER-диаграмма](docs/database/er_diagram.png) — таблицы, ключи и связи 1:N;
+- [описание схемы](docs/database/schema.md) — назначение колонок, индексы,
+  нормализация и история миграций;
+- [модели SQLAlchemy 2.0](src/models) — ORM-представление шести сущностей;
+- [миграции Alembic](migrations/versions) — создание и последовательное
+  изменение структуры базы;
+- [аналитические запросы](src/queries.py) — фильтрация, JOIN, группировка и
+  расчёт KPI;
+- [автоматические тесты](tests/test_queries.py) — проверка запросов и связей.
 
 ## Запуск
 
@@ -33,10 +51,10 @@ pip install -r requirements.txt
 cp .env.example .env
 alembic upgrade head
 python scripts/seed_data.py
-python scripts/demo_queries.py
+python scripts/run_queries.py
 ```
 
-Пример результата демонстрации:
+Пример результата выполнения:
 
 ```text
 Создано: пользователей — 10, товаров — 20, продаж — 500
@@ -70,9 +88,23 @@ src/queries.py           аналитические запросы
 migrations/              миграции Alembic
 scripts/seed_data.py     воспроизводимые тестовые данные
 scripts/reset_db.py      очистка таблиц
+scripts/run_queries.py   вывод результатов аналитических запросов
 tests/test_queries.py    тесты запросов
 docs/database/           ER-диаграмма и описание схемы
 ```
+
+## Реализованные запросы
+
+| Функция | Назначение |
+|---|---|
+| `get_sales_by_month()` | Выборка и сортировка продаж за указанный месяц |
+| `get_total_revenue()` | Расчёт суммарной выручки за период |
+| `get_sales_with_manager_and_product()` | JOIN продаж с менеджерами и товарами |
+| `get_kpi_dashboard()` | Расчёт выручки, затрат, среднего чека и рентабельности |
+| `get_revenue_by_category()` | Группировка выручки по категориям товаров |
+
+Запросы находятся в [`src/queries.py`](src/queries.py) и реализованы через
+`select()` и `Session.execute()` без необработанных SQL-строк.
 
 ## Проектная документация
 
@@ -84,8 +116,7 @@ docs/database/           ER-диаграмма и описание схемы
 - [Product Backlog](docs/product_backlog.md)
 - [Ответы на контрольные вопросы](docs/control_questions.md)
 - [Архитектура приложения](docs/architecture/README.md)
-- [ER-диаграмма и схема базы данных](docs/database/schema.md)
-- [Сценарий демонстрации практической № 5](docs/database/demo.md)
+- [Проектирование и реализация базы данных](docs/database/schema.md)
 
 ## Автор
 

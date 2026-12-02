@@ -17,12 +17,14 @@ if TYPE_CHECKING:
 
 class Kpi(Base):
     __tablename__ = "kpis"
-    __table_args__ = (Index("ix_kpis_period_metric", "period", "metric_name"),)
+    __table_args__ = (
+        Index("ix_kpis_period_metric", "period", "metric_setting_id"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     period: Mapped[str] = mapped_column(String(7), nullable=False)
-    metric_name: Mapped[str] = mapped_column(
-        ForeignKey("metric_settings.metric_name", ondelete="RESTRICT"), nullable=False
+    metric_setting_id: Mapped[int] = mapped_column(
+        ForeignKey("metric_settings.id", ondelete="RESTRICT"), nullable=False
     )
     value: Mapped[Decimal] = mapped_column(Numeric(14, 4), nullable=False)
     calculated_at: Mapped[datetime] = mapped_column(
@@ -32,4 +34,7 @@ class Kpi(Base):
     metric_setting: Mapped["MetricSetting"] = relationship(back_populates="kpis")
 
     def __repr__(self) -> str:
-        return f"Kpi(period={self.period!r}, metric_name={self.metric_name!r})"
+        return (
+            f"Kpi(period={self.period!r}, "
+            f"metric_setting_id={self.metric_setting_id!r})"
+        )

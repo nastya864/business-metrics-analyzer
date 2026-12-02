@@ -1,14 +1,35 @@
 # Схема базы данных Business Metrics Analyzer
 
+Раздел описывает физическую модель данных практической работы: назначение
+таблиц, первичные и внешние ключи, ограничения целостности, индексы,
+нормализацию и порядок изменения схемы.
+
+## Навигация по реализации
+
+- [описание и запуск проекта](../../README.md)
+- [архитектура приложения](../architecture/README.md)
+- [ORM-модели SQLAlchemy](../../src/models)
+- [миграции Alembic](../../migrations/versions)
+- [аналитические запросы](../../src/queries.py)
+- [генератор тестовых данных](../../scripts/seed_data.py)
+- [автоматические тесты](../../tests/test_queries.py)
+
 ## 1. ER-диаграмма
 
 ![ER-диаграмма](er_diagram.png)
 
-Исходник диаграммы хранится в `er_diagram.dot`, поэтому её можно повторно сгенерировать командой:
+На диаграмме используются полные имена ключевых полей: например,
+`users.id (PK)` и `sales.manager_id (FK)`. Каждая линия начинается на
+родительском первичном ключе и заканчивается на соответствующем внешнем ключе.
+
+Диаграмму можно повторно сгенерировать без внешней зависимости Graphviz:
 
 ```bash
-dot -Tpng docs/database/er_diagram.dot -o docs/database/er_diagram.png
+python scripts/generate_er_diagram.py
 ```
+
+Исходник `er_diagram.dot` также сохранён для просмотра и редактирования схемы
+в инструментах, поддерживающих формат DOT.
 
 ## 2. Таблицы
 
@@ -73,7 +94,7 @@ dot -Tpng docs/database/er_diagram.dot -o docs/database/er_diagram.png
 |---|---|---|---|
 | `id` | Integer | PK, autoincrement | Идентификатор расчёта |
 | `period` | String(7) | not null | Период `YYYY-MM` |
-| `metric_name` | String(50) | FK, not null | Ссылка на настройку KPI |
+| `metric_setting_id` | Integer | FK, not null | Ссылка на настройку KPI |
 | `value` | Numeric(14,4) | not null | Рассчитанное значение |
 | `calculated_at` | DateTime | not null, default now | Время расчёта |
 
@@ -97,7 +118,7 @@ dot -Tpng docs/database/er_diagram.dot -o docs/database/er_diagram.png
 | `users` | `sales` | 1:N | `sales.manager_id → users.id` |
 | `products` | `sales` | 1:N | `sales.product_id → products.id` |
 | `users` | `reports` | 1:N | `reports.created_by → users.id` |
-| `metric_settings` | `kpis` | 1:N | `kpis.metric_name → metric_settings.metric_name` |
+| `metric_settings` | `kpis` | 1:N | `kpis.metric_setting_id → metric_settings.id` |
 
 Внешние ключи используют `RESTRICT`: нельзя удалить пользователя, товар или настройку, пока на них ссылаются бизнес-данные.
 
@@ -108,7 +129,7 @@ dot -Tpng docs/database/er_diagram.dot -o docs/database/er_diagram.png
 | `sales` | `ix_sales_month` | Фильтрация продаж по месяцу |
 | `sales` | `ix_sales_month_date` | Фильтрация и сортировка за период |
 | `sales` | индексы FK | Ускорение JOIN с пользователями и товарами |
-| `kpis` | `ix_kpis_period_metric` | Поиск KPI по периоду и имени |
+| `kpis` | `ix_kpis_period_metric` | Поиск KPI по периоду и настройке метрики |
 | `reports` | `ix_reports_period` | Поиск отчётов за период |
 | `users` | `ix_users_role` | Фильтрация пользователей по роли |
 
@@ -125,6 +146,7 @@ dot -Tpng docs/database/er_diagram.dot -o docs/database/er_diagram.png
 |---|---|
 | `0001` | Создание шести таблиц, ограничений, внешних ключей и индексов |
 | `0002` | Добавление nullable-поля `products.description` |
+| `0003` | Связь `kpis` с `metric_settings` по целочисленному первичному ключу |
 
 Проверка прямого и обратного перехода:
 
