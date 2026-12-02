@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Index, Numeric, String, func
+from sqlalchemy import Date, DateTime, ForeignKey, Index, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
@@ -22,7 +22,7 @@ class Kpi(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    period: Mapped[str] = mapped_column(String(7), nullable=False)
+    period: Mapped[date] = mapped_column(Date, nullable=False)
     metric_setting_id: Mapped[int] = mapped_column(
         ForeignKey("metric_settings.id", ondelete="RESTRICT"), nullable=False
     )

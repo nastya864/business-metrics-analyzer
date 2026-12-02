@@ -1,0 +1,88 @@
+@startuml
+
+hide circle
+
+entity "Role" as role {
+*id : integer <<PK>>
+--
+name : varchar(20)
+}
+
+entity "User" as user {
+*id : integer <<PK>>
+--
+username : varchar(50)
+email : varchar(100)
+password_hash : varchar(255)
+role_id : integer <<FK>>
+created_at : timestamp
+}
+
+entity "Category" as category {
+*id : integer <<PK>>
+--
+name : varchar(50)
+}
+
+entity "Product" as product {
+*id : integer <<PK>>
+--
+name : varchar(100)
+category_id : integer <<FK>>
+price : numeric(12,2)
+description : text
+}
+
+entity "Sale" as sale {
+*id : integer <<PK>>
+--
+sale_date : date
+revenue : numeric(12,2)
+cost : numeric(12,2)
+orders_count : integer
+product_id : integer <<FK>>
+manager_id : integer <<FK>>
+}
+
+entity "MetricSetting" as metric {
+*id : integer <<PK>>
+--
+metric_name : varchar(50)
+formula : text
+is_active : boolean
+}
+
+entity "Kpi" as kpi {
+*id : integer <<PK>>
+--
+period : date
+metric_setting_id : integer <<FK>>
+value : numeric(14,4)
+calculated_at : timestamp
+}
+
+entity "ReportType" as rtype {
+*id : integer <<PK>>
+--
+name : varchar(30)
+}
+
+entity "Report" as report {
+*id : integer <<PK>>
+--
+report_type_id : integer <<FK>>
+period : date
+file_path : varchar(255)
+created_by : integer <<FK>>
+created_at : timestamp
+}
+
+role ||--o{ user
+category ||--o{ product
+user ||--o{ sale
+product ||--o{ sale
+user ||--o{ report
+rtype ||--o{ report
+metric ||--o{ kpi
+
+@enduml

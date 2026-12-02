@@ -14,13 +14,35 @@ from faker import Faker
 
 from scripts.reset_db import reset_database
 from src.database import SessionLocal
-from src.models import MetricSetting, Product, Sale, User
+from src.models import (
+    Category,
+    MetricSetting,
+    Product,
+    ReportType,
+    Role,
+    Sale,
+    User,
+)
 
 SEED = 42
 
 
-def seed_users(fake: Faker, count: int = 10) -> list[User]:
-    roles = ["director", "manager", "analyst", "admin"]
+def seed_roles() -> list[Role]:
+    return [Role(name=name) for name in ("director", "manager", "analyst", "admin")]
+
+
+def seed_categories() -> list[Category]:
+    return [
+        Category(name=name)
+        for name in ("Электроника", "Одежда", "Продукты", "Бытовая химия")
+    ]
+
+
+def seed_report_types() -> list[ReportType]:
+    return [ReportType(name=name) for name in ("PDF", "XLSX", "CSV")]
+
+
+def seed_users(fake: Faker, roles: list[Role], count: int = 10) -> list[User]:
     users = [
         User(
             username=fake.unique.user_name(),
@@ -30,12 +52,13 @@ def seed_users(fake: Faker, count: int = 10) -> list[User]:
         )
         for _ in range(count)
     ]
-    users[0].role = "manager"
+    users[0].role = next(role for role in roles if role.name == "manager")
     return users
 
 
-def seed_products(fake: Faker, count: int = 20) -> list[Product]:
-    categories = ["Электроника", "Одежда", "Продукты", "Бытовая химия"]
+def seed_products(
+    fake: Faker, categories: list[Category], count: int = 20
+) -> list[Product]:
     return [
         Product(
             name=f"{fake.word().title()} {index + 1}",
@@ -71,7 +94,9 @@ def seed_metric_settings() -> list[MetricSetting]:
 def seed_sales(
     users: list[User], products: list[Product], count: int = 500
 ) -> list[Sale]:
-    managers = [user for user in users if user.role in {"manager", "director"}]
+    managers = [
+        user for user in users if user.role.name in {"manager", "director"}
+    ]
     start_date = date(2026, 1, 1)
     sales: list[Sale] = []
     for _ in range(count):
@@ -81,7 +106,6 @@ def seed_sales(
         sales.append(
             Sale(
                 sale_date=sale_date,
-                month=sale_date.strftime("%Y-%m"),
                 revenue=revenue,
                 cost=(revenue * cost_ratio).quantize(Decimal("0.01")),
                 orders_count=random.randint(1, 20),
@@ -99,9 +123,14 @@ def main() -> None:
 
     reset_database()
     with SessionLocal() as session:
-        users = seed_users(fake)
-        products = seed_products(fake)
-        session.add_all(users + products + seed_metric_settings())
+        roles = seed_roles()
+        categories = seed_categories()
+        report_types = seed_report_types()
+        session.add_all(roles + categories + report_types + seed_metric_settings())
+        session.flush()
+        users = seed_users(fake, roles)
+        products = seed_products(fake, categories)
+        session.add_all(users + products)
         session.flush()
         sales = seed_sales(users, products)
         session.add_all(sales)

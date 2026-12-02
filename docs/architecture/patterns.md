@@ -20,12 +20,15 @@
 ```python
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
+
+from sqlalchemy import select
 
 
 @dataclass
 class Sale:
-    month: str
+    sale_date: date
     revenue: Decimal
     cost: Decimal
     id: int | None = None
@@ -37,7 +40,7 @@ class SaleRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def get_by_period(self, period: str) -> list[Sale]:
+    def get_by_period(self, start: date, end: date) -> list[Sale]:
         raise NotImplementedError
 
 
@@ -48,8 +51,12 @@ class SqlSaleRepository(SaleRepository):
     def add(self, sale: Sale) -> None:
         self.session.add(sale)
 
-    def get_by_period(self, period: str) -> list[Sale]:
-        return self.session.query(Sale).filter_by(month=period).all()
+    def get_by_period(self, start: date, end: date) -> list[Sale]:
+        statement = select(Sale).where(
+            Sale.sale_date >= start,
+            Sale.sale_date < end,
+        )
+        return list(self.session.scalars(statement).all())
 
 
 class UnitOfWork:
