@@ -34,3 +34,5 @@ __pycache__/
 /patch_hide_page4.py
 /reorder_sources_only.py
 /build_*.mjs
+
+celerybeat-schedule*
