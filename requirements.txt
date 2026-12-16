@@ -25,3 +25,5 @@ tenacity
 pytest-asyncio
 pytest-cov
 respx>=0.22
+
+celery[redis]>=5.4,<6

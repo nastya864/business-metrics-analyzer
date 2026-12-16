@@ -1,6 +1,7 @@
 from fastapi import Depends, FastAPI, Response
 from fastapi.responses import JSONResponse
 
+from src.api.celery_routes import router as celery_router
 from src.domain.exceptions import (
     ConflictError,
     DomainError,
@@ -15,6 +16,7 @@ from src.services.sale_service import SaleService
 from src.uow import UnitOfWork
 
 app = FastAPI(title="Business Metrics Analyzer")
+app.include_router(celery_router)
 
 
 def get_uow():

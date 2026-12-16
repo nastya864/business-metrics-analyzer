@@ -36,3 +36,5 @@ __pycache__/
 /build_*.mjs
 
 celerybeat-schedule*
+
+celerybeat-schedule*
