@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class Sale(Base):
     __tablename__ = "sales"
     __table_args__ = (
-        CheckConstraint("revenue >= 0", name="ck_sales_revenue"),
+        CheckConstraint("revenue > 0", name="ck_sales_revenue"),
         CheckConstraint("cost >= 0", name="ck_sales_cost"),
         CheckConstraint("orders_count > 0", name="ck_sales_orders_count"),
     )
@@ -38,6 +38,10 @@ class Sale(Base):
 
     product: Mapped["Product"] = relationship(back_populates="sales")
     manager: Mapped["User"] = relationship(back_populates="sales")
+
+    @property
+    def month(self) -> str:
+        return self.sale_date.isoformat()[:7]
 
     def __repr__(self) -> str:
         return f"Sale(id={self.id!r}, sale_date={self.sale_date!r}, revenue={self.revenue!r})"

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class Kpi(Base):
     __tablename__ = "kpis"
     __table_args__ = (
-        Index("ix_kpis_period_metric", "period", "metric_setting_id"),
+        Index("ix_kpis_period_metric", "period", "metric_setting_id", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
