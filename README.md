@@ -127,7 +127,8 @@ docs/database/           ER-диаграмма и описание схемы
 ## ПЗ №6. Бизнес-логика и фоновые задачи
 
 - [Вариант А](docs/services/variant_a.md) — Настя
-- Вариант Б — Лиза
+- [Вариант Б](docs/services/variant_b.md) — Лиза
+- [Сравнение результатов](docs/services/background_tasks.md)
 
 ## Автор
 
